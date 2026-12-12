@@ -1,0 +1,34 @@
+require("dotenv").config();
+const mongoose = require("mongoose");
+const connectDB = require("./config/db");
+const Hotel = require("./models/Hotel");
+const hotels = require("./data");
+
+async function seed() {
+    try {
+        await connectDB();
+        for (const hotel of hotels) {
+            await new Hotel(hotel).validate();
+        }
+
+        // Keep existing IDs, bookings and edits when the seed is run again.
+        let added = 0;
+        for (const hotel of hotels) {
+            const { name, city, country } = hotel;
+            const result = await Hotel.updateOne(
+                { name, city, country },
+                { $setOnInsert: hotel },
+                { upsert: true, runValidators: true, timestamps: false }
+            );
+            added += result.upsertedCount;
+        }
+        console.log(`Added ${added} hotels. Already present: ${hotels.length - added}.`);
+    } catch (error) {
+        console.error("Seeding failed:", error.message);
+        process.exitCode = 1;
+    } finally {
+        await mongoose.disconnect();
+    }
+}
+
+seed();
