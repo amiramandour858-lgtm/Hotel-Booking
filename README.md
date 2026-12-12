@@ -1,77 +1,234 @@
 # Hotel Booking
 
-Alexandria University · Web Programming · Fall 2026
+**Alexandria University | Web Programming | Fall 2026**
 
-Hotel Booking helps visitors find hotels by city, price and star rating, compare amenities and reserve a room for selected dates. The management page lets staff add, edit and remove hotel listings.
+## Project Description
 
-## Team contributions
+Hotel Booking is a full-stack web application that allows users to browse hotels, search and filter available options, view hotel details, and make reservations.
 
+The application also provides a management page for adding, editing, and deleting hotel listings. It supports both light and dark modes.
 
-| Team member | Student ID | Phase 1 · Website | Phase 2 · Full-stack integration |
-|---|---|---|---|
-| Amira Mohamed | 2406248751 | **5** · Login and registration forms with JavaScript validation | **1** · MongoDB connection, Hotel and Booking models, validation and database tests |
-| Ali Helal | 2402248879 | **2** · Featured hotels and destinations, with image sizing matched to Figma | **2** · Express server, npm scripts and seed data for at least 10 hotels |
-| Mazen Ahmad Abdulmajid | 2406241880 | **4** · Landing page footer and About Us page | **3** · Hotel list and detail GET routes, filtering and error handling |
-| Demiana Ibrahim | 2406242853 | **6** · Hotel cards, search and filters for price, stars and city | **4** · Hotel POST, PUT and DELETE routes, input validation and error handling |
-| Youssef Mohamed | 2406249129 | **7** · Hotel details, gallery, room and date selection, and booking confirmation page | **5** · Fetch hotel data for the landing, listing and detail pages |
-| Adham Mohamed | 2406244502 | **3** · Amenities, testimonials and offers, including dark theme styles | **6** · Management page to list, add, edit and delete hotels through the API |
-| Mohamed Medhat Hassan | 2403243027 | **1** · CSS variables, navbar, hero, destination/date/guest search form and theme toggle | **7** · Booking GET and POST routes, form submission and persistence checks |
+## Team Members and Contributions
 
-## Technology
+| Team Member | Student ID | Phase 1 - Frontend | Phase 2 - Full-Stack Integration |
+|-------------|------------|--------------------|--------------------------------|
+| Amira Mohamed | 2406248751 | Login and registration pages with JavaScript validation | MongoDB connection, Mongoose models, database validation and testing |
+| Ali Helal | 2402248879 | Featured Hotels and Destinations sections | Express server setup, project configuration and database seeding |
+| Mazen Ahmad Abdulmajid | 2406241880 | Footer and About Us page | GET API endpoints, filtering and error handling |
+| Demiana Ibrahim | 2406242853 | Hotels listing, search and filtering | POST, PUT and DELETE API endpoints, validation and error handling |
+| Youssef Mohamed | 2406249129 | Hotel details, image gallery, room selection and booking confirmation | Landing, listing and details pages integration with the API |
+| Adham Mohamed | 2406244502 | Amenities, Testimonials and Offers sections | Management page and CRUD operations integration |
+| Mohamed Medhat Hassan | 2403243027 | Website structure, Navbar, Hero, search form and theme toggle | Booking API endpoints, booking form and database integration |
 
-- Frontend — HTML, CSS, JavaScript and the Fetch API
-- Backend — Node.js and Express
-- Database — MongoDB with Mongoose
+## Features
 
-## Run locally
+- Responsive website design
+- Light and dark modes
+- Hotel search and filtering
+- Hotel details and image gallery
+- Room selection and reservation
+- Hotel management
+- Form validation
+- Persistent data storage using MongoDB
 
-1. Install Node.js with npm and MongoDB Community Server. Start the MongoDB service.
-2. Clone the project and install the backend dependencies.
+## Technologies Used
 
-   ```sh
-   git clone https://github.com/amiramandour858-lgtm/Hotel-Booking.git
-   cd Hotel-Booking/backend
-   npm install
-   ```
+### Frontend
 
-3. The default connection is `mongodb://127.0.0.1:27017/hotel_booking`. To use another database, set the optional environment variable `MONGODB_URI` in the terminal before running the seed script or server. Keep credentials out of Git.
-4. On a fresh development database, load the sample hotels and start the server.
+- HTML5
+- CSS3
+- JavaScript
+- Fetch API
 
-   ```sh
-   npm run seed
-   npm run dev
-   ```
+### Backend
 
-5. Open the application URL provided by the server. For later restarts, run only `npm run dev` to preserve the current test data.
+- Node.js
+- Express.js
+- Mongoose
 
-## Database
+### Database
 
-- `hotels` stores the hotel name, city, country, nightly price, stars, rating, review count, amenities, image path and optional badge.
-- `bookings` stores the hotel's MongoDB ID, room type, check-in date, check-out date and guest count. Each booking references one hotel through `hotelId`. A hotel can have many bookings.
+- MongoDB
 
-Send the room name in `room` (`Standard Room`, `Deluxe Sea View` or `Family Suite`). Guests must be a whole number from 1 to 5. Check-out must be later than check-in.
+### Development Tools
+
+- Visual Studio Code
+- MongoDB Compass
+- Git
+- GitHub
+
+## Installation and Setup
+
+### 1. Prerequisites
+
+Make sure the following software is installed:
+
+- Node.js
+- npm
+- MongoDB Community Server
+- Git
+
+### 2. Clone the Repository
+
+```bash
+git clone https://github.com/amiramandour858-lgtm/Hotel-Booking.git
+```
+
+### 3. Navigate to the Backend Directory
+
+```bash
+cd Hotel-Booking/backend
+```
+
+### 4. Install Dependencies
+
+```bash
+npm install
+```
+
+### 5. Database Configuration
+
+Make sure the MongoDB service is running.
+
+The application uses the following default MongoDB connection:
+
+```text
+mongodb://127.0.0.1:27017/hotel_booking
+```
+
+The database connection can also be configured using the following environment variable:
+
+| Variable | Description | Required |
+|----------|-------------|----------|
+| MONGODB_URI | MongoDB connection string | No |
+
+### 6. Seed the Database
+
+Run the following command to populate the database with sample hotel data:
+
+```bash
+npm run seed
+```
+
+### 7. Start the Development Server
+
+```bash
+npm run dev
+```
+
+Open the application using the URL displayed in the terminal.
+
+## Database Design
+
+**Database Name:** `hotel_booking`
+
+The database contains two collections: Hotels and Bookings.
+
+### Hotels Collection
+
+Stores hotel information.
+
+| Field | Data Type | Description |
+|-------|-----------|-------------|
+| name | String | Hotel name |
+| city | String | Hotel city |
+| country | String | Hotel country |
+| price | Number | Price per night |
+| stars | Number | Hotel star classification |
+| rating | Number | Customer rating |
+| reviews | Number | Number of reviews |
+| amenities | String | Available facilities and services |
+| image | String | Hotel image path |
+| badge | String | Hotel promotional label |
+
+### Bookings Collection
+
+Stores hotel reservation information.
+
+| Field | Data Type | Description |
+|-------|-----------|-------------|
+| hotelId | ObjectId | Reference to the selected hotel |
+| room | String | Selected room type |
+| checkIn | Date | Arrival date |
+| checkOut | Date | Departure date |
+| guests | Number | Number of guests |
+
+### Database Relationship
+
+The Hotels and Bookings collections have a one-to-many relationship.
+
+Each hotel can have multiple bookings, while each booking references one hotel using its MongoDB ObjectId.
+
+## Validation Rules
+
+### Hotel Validation
+
+- Required hotel information must be provided.
+- Hotel prices cannot be negative.
+- Hotel stars must be between 1 and 5.
+- Hotel ratings must be between 0 and 5.
+- The number of reviews cannot be negative.
+
+### Booking Validation
+
+- A hotel reference is required.
+- All booking fields are required.
+- The check-out date must be after the check-in date.
+- The number of guests must be a whole number between 1 and 5.
+- Room types are limited to Standard Room, Deluxe Sea View and Family Suite.
 
 ## API Design
 
-| Method | Path | Purpose |
-|---|---|---|
-| GET | `/api/hotels` | List hotels with optional filtering |
-| GET | `/api/hotels/:id` | Get one hotel by MongoDB ID |
-| POST | `/api/hotels` | Create a hotel |
-| PUT | `/api/hotels/:id` | Update a hotel |
-| DELETE | `/api/hotels/:id` | Remove a hotel |
-| GET | `/api/bookings` | List bookings |
-| POST | `/api/bookings` | Create a booking for a hotel |
+### Hotel API
 
-## Test the database
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/hotels` | Retrieve all hotels with optional filtering |
+| GET | `/api/hotels/:id` | Retrieve a specific hotel |
+| POST | `/api/hotels` | Create a new hotel |
+| PUT | `/api/hotels/:id` | Update an existing hotel |
+| DELETE | `/api/hotels/:id` | Delete a hotel |
 
-Run these commands from `backend/` after installing dependencies.
+### Booking API
 
-| Command | Expected result |
-|---|---|
-| `node validation.js` | Reports validation errors for a negative price, reversed dates and eight guests. No records are saved. |
-| `node test.js` | Inserts one sample hotel and one linked booking. Each run creates new records. Use a test database. |
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/bookings` | Retrieve all bookings |
+| POST | `/api/bookings` | Create a new booking |
 
+## Database Testing
 
+Run the following commands from the backend directory.
 
+### Database Connection and Data Insertion
 
+```bash
+node test.js
+```
+
+This test checks:
+
+- MongoDB connectivity.
+- Hotel document creation.
+- Booking document creation.
+- The relationship between hotels and bookings.
+
+Each execution inserts a new sample hotel and booking.
+
+### Validation Testing
+
+```bash
+node validation.js
+```
+
+This test checks whether invalid data is rejected.
+
+| Test Case | Expected Result |
+|-----------|-----------------|
+| Negative hotel price | Rejected |
+| Check-out before check-in | Rejected |
+| Number of guests exceeds five | Rejected |
+
+## Data Persistence
+
+Hotel and booking records are stored in MongoDB, allowing data to remain available after restarting the application server.
