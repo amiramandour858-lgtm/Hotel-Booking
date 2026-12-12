@@ -6,7 +6,6 @@ Hotel Booking helps visitors find hotels by city, price and star rating, compare
 
 ## Team contributions
 
-The numbers in each column refer to that phase's task list.
 
 | Team member | Student ID | Phase 1 · Website | Phase 2 · Full-stack integration |
 |---|---|---|---|
@@ -25,8 +24,6 @@ The numbers in each column refer to that phase's task list.
 - Database — MongoDB with Mongoose
 
 ## Run locally
-
-The database models have been tested locally. The full startup sequence and routes below still need verification after the team merges the server and frontend.
 
 1. Install Node.js with npm and MongoDB Community Server. Start the MongoDB service.
 2. Clone the project and install the backend dependencies.
@@ -54,7 +51,7 @@ The database models have been tested locally. The full startup sequence and rout
 
 Send the room name in `room` (`Standard Room`, `Deluxe Sea View` or `Family Suite`). Guests must be a whole number from 1 to 5. Check-out must be later than check-in.
 
-## Planned API routes
+## API Design
 
 | Method | Path | Purpose |
 |---|---|---|
@@ -75,8 +72,6 @@ Run these commands from `backend/` after installing dependencies.
 | `node validation.js` | Reports validation errors for a negative price, reversed dates and eight guests. No records are saved. |
 | `node test.js` | Inserts one sample hotel and one linked booking. Each run creates new records. Use a test database. |
 
-To verify persistence after integration, submit a booking through the form, note its ID in MongoDB Compass, restart the server without reseeding and confirm that the same booking is still present.
 
-## Screenshots
 
-Pending final integration. Add light and dark screenshots of the landing page, hotel listing, hotel details and booking form, and management page.
+
