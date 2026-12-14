@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Book Your Stay</title>
+  <!-- غيّر المسار ده لو ملف الـ CSS الرئيسي عندكم اسمه مختلف -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/booking.css">
+</head>
+<body>
+  <main class="booking-container">
+    <h1>Book Your Stay</h1>
+
+    <form id="bookingForm" novalidate>
+      <label>Hotel
+        <select id="hotelId" required><option value="">Loading hotels...</option></select>
+      </label>
+      <label>Room Type
+        <select id="room" required>
+          <option value="">Select a room</option>
+          <option value="Standard Room">Standard Room</option>
+          <option value="Deluxe Sea View">Deluxe Sea View</option>
+          <option value="Family Suite">Family Suite</option>
+        </select>
+      </label>
+      <div class="row">
+        <label>Check-in <input type="date" id="checkIn" required></label>
+        <label>Check-out <input type="date" id="checkOut" required></label>
+      </div>
+      <label>Guests <input type="number" id="guests" min="1" max="5" value="1" required></label>
+      <button type="submit">Confirm Booking</button>
+      <p id="status" role="alert"></p>
+    </form>
+
+    <h2>Recent Bookings</h2>
+    <div id="bookingsList"></div>
+  </main>
+
+  <script src="js/booking.js"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+/* بيستخدم نفس variables بتاعة Phase 1، ولو مش موجودة بياخد قيم احتياطية.
+   غيّر أسماء --card-bg / --text / --border لو عندكم أسماء مختلفة. */
+.booking-container { max-width: 650px; margin: 2rem auto; padding: 1rem; color: var(--text, inherit); }
+#bookingForm { display: flex; flex-direction: column; gap: 1rem; }
+#bookingForm label { display: flex; flex-direction: column; gap: .3rem; font-weight: 500; }
+#bookingForm .row { display: flex; gap: 1rem; }
+#bookingForm .row label { flex: 1; }
+#bookingForm input, #bookingForm select {
+  width: 100%; padding: .6rem; border-radius: 8px; font: inherit;
+  background: var(--card-bg, #fff); color: var(--text, #111);
+  border: 1px solid var(--border, #ccc);
+}
+#bookingForm button {
+  padding: .75rem; border: 0; border-radius: 8px; cursor: pointer; font: inherit; font-weight: 600;
+  background: var(--primary, #2563eb); color: #fff;
+}
+#bookingForm button:hover { opacity: .9; }
+.booking-card {
+  padding: .8rem; margin-bottom: .6rem; border-radius: 8px;
+  background: var(--card-bg, #fff); color: var(--text, #111);
+  border: 1px solid var(--border, #ccc);
+}
+#status.success { color: #16a34a; }
+#status.error { color: #dc2626; }
+@media (max-width: 500px) { #bookingForm .row { flex-direction: column; } }
