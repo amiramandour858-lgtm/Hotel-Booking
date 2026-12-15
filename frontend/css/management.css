@@ -1,0 +1,149 @@
+/* Styles used by the management page */
+
+.manage-section {
+  padding: 45px 0 70px;
+  background: var(--background-color);
+}
+
+.manage-card {
+  padding: 26px;
+  margin-bottom: 26px;
+  background: var(--card-background);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  box-shadow: var(--navbar-shadow);
+}
+
+.manage-card h2 {
+  margin: 0 0 20px;
+  color: var(--text-color);
+  font-size: 20px;
+}
+
+#hotel-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.manage-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.manage-card .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.manage-card label {
+  color: var(--text-color);
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.manage-card input,
+.manage-card textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--input-background);
+  color: var(--text-color);
+  font: inherit;
+  font-size: 13px;
+}
+
+.manage-card textarea {
+  resize: vertical;
+}
+
+.manage-card input:focus,
+.manage-card textarea:focus {
+  outline: none;
+  border-color: var(--secondary-color);
+}
+
+.manage-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.manage-actions .search-btn {
+  width: auto;
+  margin-top: 0;
+  padding: 12px 22px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+th,
+td {
+  padding: 11px 12px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border-color);
+  color: var(--text-color);
+}
+
+th {
+  color: var(--secondary-text);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .4px;
+  white-space: nowrap;
+}
+
+td.actions {
+  white-space: nowrap;
+}
+
+.row-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.small-btn {
+  padding: 7px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-color);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.small-btn:hover {
+  border-color: var(--secondary-color);
+  color: var(--secondary-color);
+}
+
+.small-btn.danger {
+  color: #d9534f;
+  border-color: rgba(217, 83, 79, .4);
+}
+
+.small-btn.danger:hover {
+  background: rgba(217, 83, 79, .1);
+}
+
+@media (max-width: 900px) {
+  .manage-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 560px) {
+  .manage-grid { grid-template-columns: 1fr; }
+}
