@@ -116,7 +116,9 @@ npm run seed
 npm run dev
 ```
 
-Open the application using the URL displayed in the terminal.
+Open [Hotel Booking](http://127.0.0.1:3000/) in a browser. Use Manage to edit hotels or Book to create a reservation. The seed command preserves existing bookings and adds only missing hotels matched by name, city and country.
+
+This is a local coursework demo. Accounts and personal booking references are browser-local. Reservations are saved in MongoDB. Management and the recent booking list are open to users of this local server. Use sample data only.
 
 ## Database Design
 
@@ -195,6 +197,7 @@ Each hotel can have multiple bookings, while each booking references one hotel u
 |--------|----------|-------------|
 | GET | `/api/bookings` | Retrieve all bookings |
 | POST | `/api/bookings` | Create a new booking |
+| PATCH | `/api/bookings/:id/cancel` | Cancel with the private cancellation key at least 48 hours before arrival |
 
 ## Database Testing
 
@@ -232,3 +235,18 @@ This test checks whether invalid data is rejected.
 ## Data Persistence
 
 Hotel and booking records are stored in MongoDB, allowing data to remain available after restarting the application server.
+
+
+## Screenshots
+
+| Page | Light | Dark |
+|---|---|---|
+| Home | ![Light index](screenshots/index-light.jpg) | ![Dark index](screenshots/index-dark.jpg) |
+| Hotels | ![Light hotels](screenshots/hotels-light.jpg) | ![Dark hotels](screenshots/hotels-dark.jpg) |
+| Hotel Details | ![Light hotel-details](screenshots/hotel-details-light.jpg) | ![Dark hotel-details](screenshots/hotel-details-dark.jpg) |
+| Booking | ![Light booking](screenshots/booking-light.jpg) | ![Dark booking](screenshots/booking-dark.jpg) |
+| Bookings | ![Light bookings](screenshots/bookings-light.jpg) | ![Dark bookings](screenshots/bookings-dark.jpg) |
+| Management | ![Light management](screenshots/management-light.jpg) | ![Dark management](screenshots/management-dark.jpg) |
+| About | ![Light about](screenshots/about-light.jpg) | ![Dark about](screenshots/about-dark.jpg) |
+| Login | ![Light login](screenshots/login-light.jpg) | ![Dark login](screenshots/login-dark.jpg) |
+| Register | ![Light register](screenshots/register-light.jpg) | ![Dark register](screenshots/register-dark.jpg) |

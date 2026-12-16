@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Learn who is behind HotelBooking, how we pick hotels and how booking works.">
+  <title>About Us | HotelBooking</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="about.css">
+  <script src="hotel-data.js" type="module" defer></script>
+  <script src="script.js" type="module" defer></script>
+  <script src="about.js" type="module" defer></script>
+</head>
+<body data-theme="light">
+  <header class="navbar">
+    <nav class="nav-container" aria-label="Main navigation">
+      <a class="logo" href="index.html#home" aria-label="HotelBooking home">
+        <span class="logo-mark">✦</span> Hotel<span class="logo-accent">Booking</span>
+      </a>
+      <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="index.html#home">Home</a></li>
+        <li><a href="index.html#hotels">Hotels</a></li>
+        <li><a class="active" href="about.html" aria-current="page">About Us</a></li>
+        <li class="nav-mobile-only"><a href="login.html">Login</a></li>
+        <li class="nav-mobile-only"><a href="register.html">Register</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button class="theme-btn" id="theme-toggle" type="button" aria-label="Switch to dark mode">
+          <span id="theme-icon">☾</span><span id="theme-label">Dark</span>
+        </button>
+        <a class="login-btn" href="login.html">Login</a>
+        <a class="register-btn" href="register.html">Register</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="about-hero">
+      <div class="about-hero-inner">
+        <nav class="breadcrumb on-dark" aria-label="Breadcrumb"><a href="index.html#home">Home</a><span>/</span><span aria-current="page">About us</span></nav>
+        <h1>We help you find a hotel you'll be happy to come back to</h1>
+        <p>HotelBooking started as a simple question: why is it so hard to tell which hotel is actually good? We built one place where the photos, prices and reviews all say the same thing.</p>
+      </div>
+    </section>
+
+    <section class="about-section story">
+      <div class="section-container story-grid">
+        <div class="story-media">
+          <img class="story-img-main" src="images/hotel-1.jpg" width="520" height="420" alt="Sea-view room at Crowne Plaza Alexandria Mirage" loading="lazy">
+          <img class="story-img-small" src="images/dest-alexandria.jpg" width="240" height="280" alt="Alexandria seafront" loading="lazy">
+        </div>
+        <div class="story-text">
+          <h2>Built in Alexandria, for travelers across Egypt</h2>
+          <p>We began with the hotels we knew best along the Alexandria corniche, then added city stays in Cairo and a Red Sea escape in Hurghada.</p>
+          <p>The catalog brings together hotel photos, nightly rates, room details, amenities and sample guest feedback so you can compare each stay.</p>
+          <ul class="check-list">
+            <li>See the selected room rate and total for your dates before saving a booking</li>
+            <li>Review sample guest feedback and hotel amenities on each details page</li>
+            <li>Manage saved hotels and demo bookings from your account menu</li>
+          </ul>
+          <a class="explore-btn about-btn" href="hotels.html">Browse hotels <span aria-hidden="true">&#8594;</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="about-stats" aria-label="HotelBooking in numbers">
+      <div class="section-container stats-grid">
+        <div class="stat"><strong data-stat="hotels" data-count="0" data-suffix="">0</strong><span>hotels listed</span></div>
+        <div class="stat"><strong data-stat="cities" data-count="0" data-suffix="">0</strong><span>destinations</span></div>
+        <div class="stat"><strong data-stat="price" data-count="0" data-prefix="$" data-suffix="">0</strong><span>starting price per night</span></div>
+        <div class="stat"><strong data-stat="rating" data-count="0" data-suffix="" data-decimals="1">0</strong><span>average guest rating</span></div>
+      </div>
+    </section>
+
+    <section class="about-section values">
+      <div class="section-container">
+        <div class="section-header">
+          <div>
+            <h2>What we promise every guest</h2>
+            <p>Four rules we use to decide what goes on the site and how we treat the people booking.</p>
+          </div>
+        </div>
+        <div class="values-grid">
+          <article class="value-card">
+            <span class="value-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M16.5 7.5C15.8 6.3 14.2 5.5 12 5.5c-2.5 0-4 1.1-4 2.9 0 4 8.5 1.9 8.5 6.2 0 1.8-1.7 3-4.5 3-2.3 0-4-.9-4.7-2.3"/></svg></span>
+            <h3>Clear totals</h3>
+            <p>The selected room rate and full stay total are shown before you save a booking.</p>
+          </article>
+          <article class="value-card">
+            <span class="value-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></span>
+            <h3>Review each stay</h3>
+            <p>Hotel pages bring ratings, sample guest feedback, photos and amenities together.</p>
+          </article>
+          <article class="value-card">
+            <span class="value-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg></span>
+            <h3>Saved bookings</h3>
+            <p>Reservations are saved in MongoDB. This browser keeps your booking references.</p>
+          </article>
+          <article class="value-card">
+            <span class="value-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/><path d="M19 19c0 1.5-2 2-5 2"/></svg></span>
+            <h3>Account tools</h3>
+            <p>Review your bookings, cancel within the listed window, and keep favorite hotels together.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="about-section steps">
+      <div class="section-container">
+        <div class="section-header">
+          <div>
+            <h2>How booking works</h2>
+            <p>From the first search to your confirmation, in three steps.</p>
+          </div>
+        </div>
+        <ol class="steps-list">
+          <li>
+            <span class="step-num" aria-hidden="true">1</span>
+            <h3>Search</h3>
+            <p>Enter where you're going, your dates and how many guests. Results update to match.</p>
+          </li>
+          <li>
+            <span class="step-num" aria-hidden="true">2</span>
+            <h3>Compare</h3>
+            <p>Check photos, amenities, reviews and the price per night side by side.</p>
+          </li>
+          <li>
+            <span class="step-num" aria-hidden="true">3</span>
+            <h3>Book</h3>
+            <p>Pick a room, review the total and save a demo booking to your account.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="about-section faq" id="faq">
+      <div class="section-container faq-grid">
+        <div class="faq-intro">
+          <h2>Questions people ask us</h2>
+          <p>Can't find your answer? Write to <a href="mailto:hello@hotelbooking.demo">hello@hotelbooking.demo</a>.</p>
+        </div>
+        <div class="faq-list">
+          <details open>
+            <summary>Can I cancel a booking?</summary>
+            <p>Upcoming demo bookings can be canceled from My bookings until the hotel's cancellation deadline.</p>
+          </details>
+          <details>
+            <summary>When do I pay?</summary>
+            <p>This demo does not process payments. It shows the room rate and stay total before saving a booking.</p>
+          </details>
+          <details>
+            <summary>Do I need an account to book?</summary>
+            <p>Yes. A free account lets you see your bookings and save hotels to your favorites.</p>
+          </details>
+          <details>
+            <summary>Can I change my dates after booking?</summary>
+            <p>Date edits are not available. Cancel within the allowed window and create a new booking with the correct dates.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="about-cta">
+      <div class="cta-inner">
+        <h2>Ready for your next stay?</h2>
+        <p>Browse the sample hotel catalog and choose dates for your next stay.</p>
+        <a class="explore-btn" href="index.html#home">Search hotels <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-container">
+      <div class="footer-brand">
+        <a class="logo" href="index.html#home" aria-label="HotelBooking home">
+          <span class="logo-mark">✦</span> Hotel<span class="logo-accent">Booking</span>
+        </a>
+        <p>Compare hotels across Egypt, see honest prices, and book in a few clicks.</p>
+      </div>
+
+      <nav class="footer-col" aria-label="Explore">
+        <h3>Explore</h3>
+        <ul>
+          <li><a href="index.html#home">Home</a></li>
+          <li><a href="index.html#hotels">Featured hotels</a></li>
+          <li><a href="index.html#destinations">Destinations</a></li>
+          <li><a href="about.html">About us</a></li>
+        </ul>
+      </nav>
+
+      <nav class="footer-col" aria-label="Account">
+        <h3>Your account</h3>
+        <ul>
+          <li><a href="login.html">Login</a></li>
+          <li><a href="register.html">Register</a></li>
+          <li><a href="hotel-details.html?id=1">Book a room</a></li>
+          <li><a href="about.html#faq">Help and FAQ</a></li>
+        </ul>
+      </nav>
+
+      <div class="footer-col">
+        <h3>Contact</h3>
+        <ul class="footer-contact">
+          <li>Alexandria, Egypt</li>
+          <li><a href="mailto:hello@hotelbooking.demo">hello@hotelbooking.demo</a></li>
+          <li><a href="tel:+20350000000">+20 3 500 0000</a></li>
+          <li>Support: every day, 9:00 to 21:00</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>© <span id="current-year"></span> HotelBooking. Team project demo.</p>
+    </div>
+  </footer>
+</body>
+</html>

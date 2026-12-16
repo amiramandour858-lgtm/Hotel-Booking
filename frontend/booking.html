@@ -5,14 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Book Your Stay</title>
   <!-- غيّر المسار ده لو ملف الـ CSS الرئيسي عندكم اسمه مختلف -->
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="css/booking.css">
 </head>
 <body>
+<header class="navbar"><nav class="nav-container"><a class="logo" href="index.html">Hotel<span class="logo-accent">Booking</span></a>
+<a href="hotels.html">Hotels</a><a href="bookings.html">My bookings</a><button class="theme-btn" id="theme-toggle"><span id="theme-icon"></span><span id="theme-label"></span></button></nav></header>
+<script src="script.js"></script>
   <main class="booking-container">
     <h1>Book Your Stay</h1>
 
-    <form id="bookingForm" novalidate>
+    <form id="bookingForm">
       <label>Hotel
         <select id="hotelId" required><option value="">Loading hotels...</option></select>
       </label>
@@ -33,7 +36,7 @@
       <p id="status" role="alert"></p>
     </form>
 
-    <h2>Recent Bookings</h2>
+    <h2>Recent bookings · All hotels</h2>
     <div id="bookingsList"></div>
   </main>
 

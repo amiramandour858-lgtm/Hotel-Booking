@@ -1,9 +1,4 @@
-/* Management page: list the hotels, add a new one, edit one, delete one */
-
-const API = (location.protocol !== 'file:' && location.port === '3000')
-  ? '/api'
-  : 'http://localhost:3000/api';
-
+const API = '/api';
 const form = document.getElementById("hotel-form");
 const formTitle = document.getElementById("form-title");
 const submitButton = document.getElementById("submit-btn");
@@ -43,8 +38,8 @@ function readForm() {
 }
 
 function checkForm(hotel) {
-  if (!hotel.name || !hotel.city || !hotel.country || !hotel.amenities || !hotel.image || !hotel.description) {
-    return "Please fill in name, city, country, amenities, image and description.";
+  if (!hotel.name || !hotel.city || !hotel.country || !hotel.amenities || !hotel.image) {
+    return "Please fill in name, city, country, amenities and image.";
   }
   if (isNaN(hotel.price) || hotel.price < 0) return "Price must be 0 or more.";
   if (isNaN(hotel.stars) || hotel.stars < 1 || hotel.stars > 5) return "Stars must be between 1 and 5.";
@@ -144,7 +139,7 @@ async function loadHotels() {
     const response = await fetch(`${API}/hotels`);
     if (!response.ok) throw new Error("bad response");
 
-    hotels = await response.json();
+    hotels = (await response.json()).data;
     renderTable();
   } catch (error) {
     tbody.innerHTML = "";
