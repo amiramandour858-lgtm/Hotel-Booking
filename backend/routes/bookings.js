@@ -20,7 +20,7 @@ router.get('/', async (req, res) => {
 // POST /api/bookings - create a booking
 router.post('/', async (req, res) => {
   try {
-    const { hotelId, room, checkIn, checkOut, guests } = req.body;
+    const { hotelId, room, checkIn, checkOut, guests } = req.body || {};
 
     if (!hotelId || !room || !checkIn || !checkOut || guests === undefined || guests === '') {
       return res.status(400).json({ error: 'hotelId, room, checkIn, checkOut and guests are required' });
@@ -33,7 +33,8 @@ router.post('/', async (req, res) => {
       return res.status(404).json({ error: 'Hotel not found' });
     }
 
-    const created = await Booking.create({ hotelId, room, checkIn, checkOut, guests });
+    const cancelKey = require('node:crypto').randomUUID();
+    const created = await Booking.create({ hotelId, room, checkIn, checkOut, guests, cancelKey });
     res.status(201).json(created);
   } catch (err) {
     if (err.name === 'ValidationError' || err.name === 'CastError') {
@@ -43,4 +44,17 @@ router.post('/', async (req, res) => {
   }
 });
 
+router.patch('/:id/cancel', async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id) || typeof req.body?.cancelKey !== 'string')
+    return res.status(400).json({error:'Invalid booking reference'});
+  try {
+    const booking = await Booking.findOne({_id:req.params.id, cancelKey:req.body.cancelKey});
+    if (!booking) return res.status(404).json({error:'Booking not found'});
+    if (booking.checkIn.getTime() - Date.now() < 48*3600000)
+      return res.status(400).json({error:'The cancellation period has ended.'});
+    booking.status = 'Cancelled';
+    await booking.save();
+    res.json({status:booking.status});
+  } catch { res.status(500).json({error:'Unable to cancel booking'}); }
+});
 module.exports = router;

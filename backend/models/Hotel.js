@@ -27,7 +27,7 @@ const hotelSchema = new mongoose.Schema({
     stars: {
         type: Number,
         required: true,
-        min: 1,
+        min: 1, validate: Number.isInteger,
         max: 5
     },
 
@@ -54,6 +54,7 @@ const hotelSchema = new mongoose.Schema({
         required: true
     },
 
+    description: { type: String, trim: true },
     badge: {
         type: String
     }

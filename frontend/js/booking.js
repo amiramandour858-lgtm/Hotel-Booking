@@ -1,8 +1,4 @@
-// لو الصفحة متفتحة من Express على port 3000 بنستخدم مسار نسبي، غير كده بنكلم localhost:3000
-const API = (location.protocol !== 'file:' && location.port === '3000')
-  ? '/api'
-  : 'http://localhost:3000/api';
-
+const API = '/api';
 const form = document.getElementById('bookingForm');
 const statusEl = document.getElementById('status');
 const hotelSelect = document.getElementById('hotelId');
@@ -28,7 +24,7 @@ async function loadHotels() {
   try {
     const res = await fetch(`${API}/hotels`);
     if (!res.ok) throw new Error('bad response');
-    const hotels = await res.json();
+    const hotels = (await res.json()).data;
     hotelSelect.innerHTML = '<option value="">Select a hotel</option>' +
       hotels.map(h => `<option value="${esc(h._id)}">${esc(h.name)} - ${esc(h.city)}, ${esc(h.country)}</option>`).join('');
 
@@ -79,7 +75,16 @@ form.addEventListener('submit', async (e) => {
       showStatus(result.error || 'Something went wrong', 'error');
       return;
     }
-    showStatus('Booking created successfully!', 'success');
+    const hotel = (await (await fetch(API + '/hotels/' + data.hotelId)).json()).data;
+    const nights = (Date.parse(data.checkOut)-Date.parse(data.checkIn))/86400000;
+    const rate = hotel.price + ({"Standard Room":0,"Deluxe Sea View":35,"Family Suite":110}[data.room] || 0);
+    const {storage,account} = window.HotelBooking;
+    const booking = {...data,reference:result._id,cancelKey:result.cancelKey,hotelName:hotel.name,
+      city:hotel.city,image:hotel.image,roomName:data.room,rate,nights,total:nights*rate,
+      email:account?.email || "",status:"Saved",createdAt:new Date().toISOString(),
+      cancellationDeadline:Date.parse(data.checkIn)-48*3600000};
+    storage.write("hotelBookingBookings",[booking,...storage.read("hotelBookingBookings",[])]);
+    showStatus('Booking created successfully! Reference: '+result._id, 'success');
     form.reset();
     document.getElementById('guests').value = 1;
     loadBookings();

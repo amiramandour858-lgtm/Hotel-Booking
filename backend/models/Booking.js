@@ -2,6 +2,8 @@ const mongoose = require("mongoose");
 
 const bookingSchema = new mongoose.Schema({
 
+    cancelKey: { type: String, select: false },
+    status: { type: String, default: 'Saved', enum: ['Saved','Cancelled'] },
     hotelId: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "Hotel",

@@ -3,7 +3,7 @@ require("dotenv").config();
 const path = require("path");
 const express = require("express");
 const mongoose = require("mongoose");
-const cors = require("cors");
+
 const connectDB = require("./config/db");
 
 const Hotel = require("./models/Hotel");     // used by the hotel routes (Persons 3 & 4)
@@ -13,7 +13,7 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 // ---------- Middleware ----------
-app.use(cors());
+
 app.use(express.json());
 
 // Serve the Phase 1 pages (frontend/) from the same server
@@ -30,6 +30,9 @@ app.get("/api/health", (req, res) => {
 // Person 4: POST /api/hotels, PUT /api/hotels/:id, DELETE /api/hotels/:id
 
 
+app.use("/api/hotels", require("./routes/hotelRoutes"));
+app.use("/api/bookings", require("./routes/bookings"));
+
 // POST /api/hotels - Add a new hotel
 app.post("/api/hotels", async (req, res) => {
     try {
@@ -43,12 +46,13 @@ app.post("/api/hotels", async (req, res) => {
             reviews,
             amenities,
             image,
+            description,
             badge
-        } = req.body;
+        } = req.body || {};
 
         // Check required fields
         if (
-            !name?.trim() ||
+            typeof name !== "string" || !name.trim() ||
             !city?.trim() ||
             !country?.trim() ||
             price === undefined ||
@@ -73,6 +77,7 @@ app.post("/api/hotels", async (req, res) => {
             reviews,
             amenities,
             image,
+            description,
             badge
         });
 
@@ -142,7 +147,7 @@ app.put("/api/hotels/:id", async (req, res) => {
             "reviews",
             "amenities",
             "image",
-            "badge"
+            "description", "badge"
         ];
 
         // Reject unknown fields
@@ -238,8 +243,8 @@ app.use("/api", (req, res) => {
 // ---------- Start ----------
 connectDB()
     .then(() => {
-        app.listen(PORT, () => {
-            console.log(`Server running on http://localhost:${PORT}`);
+        app.listen(PORT, "127.0.0.1", () => {
+            console.log(`Server running on http://127.0.0.1:${PORT}`);
         });
     })
     .catch(() => {
