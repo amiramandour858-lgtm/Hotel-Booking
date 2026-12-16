@@ -12,6 +12,7 @@ import { escapeHtml } from "./hotel-data.js";
   const formMessage = document.getElementById("form-message");
 
   let hotels;
+  featuredGrid.innerHTML = "<p>Loading hotels...</p>";
   try {
     hotels = await loadHotels();
   } catch {

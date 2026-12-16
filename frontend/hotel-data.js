@@ -2,14 +2,15 @@ window.HotelBooking = window.HotelBooking || {};
 
 function adaptHotel(h) {
   const amenities = h.amenities.split(/[,·]/).map(a => a.trim()).filter(Boolean);
-  const rooms = ["Standard Room", "Deluxe Sea View", "Family Suite"].map((name,i) => ({
-    name, price: h.price + [0,35,110][i], capacity: [2,3,5][i],
-    description: name, includes: amenities.join(", ")
+  const rooms = h.rooms.map(room => ({
+    ...room, description: room.description || room.name,
+    includes: room.includes || amenities.join(", ")
   }));
   return {...h, id:h._id, reviewsCount:h.reviews, amenities, rooms,
-    cancellationHours:48, facts:["Free cancellation up to 48 hours before arrival"],
+    facts: h.facts || amenities,
     description:h.description || h.name + " in " + h.city + ", " + h.country + " offers " + amenities.join(", ") + ".",
-    gallery:[{src:h.image,alt:h.name}]
+    gallery:(h.images && h.images.length ? h.images : [h.image]).map((src, i) => ({src, alt:h.name + " photo " + (i + 1)})),
+    guestReviews:h.guestReviews || []
   };
 }
 

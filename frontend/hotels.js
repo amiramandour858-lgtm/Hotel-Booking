@@ -24,6 +24,7 @@ import { escapeHtml } from "./hotel-data.js"
   searchInput.value = destination;
 
   let hotels;
+  resultsCount.textContent = "Loading hotels...";
   loadHotels().then((records) => {
     hotels = records;
     initialize();

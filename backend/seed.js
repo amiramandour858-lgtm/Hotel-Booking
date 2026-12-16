@@ -28,6 +28,13 @@ async function seed() {
                     { $set: {image: hotel.image} });
             }
         }
+        // Add the gallery and reviews to hotels that were seeded before these fields existed.
+        for (const { name, city, country, images, guestReviews } of hotels) {
+            await Hotel.updateOne(
+                { name, city, country, $or: [{ images: { $exists: false } }, { images: { $size: 0 } }] },
+                { $set: { images, guestReviews } }
+            );
+        }
         console.log(`Added ${added} hotels. Already present: ${hotels.length - added}.`);
     } catch (error) {
         console.error("Seeding failed:", error.message);
