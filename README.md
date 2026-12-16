@@ -100,6 +100,7 @@ The database connection can also be configured using the following environment v
 
 | Variable | Description | Required |
 |----------|-------------|----------|
+| PORT | HTTP port, defaults to 3000 | No |
 | MONGODB_URI | MongoDB connection string | No |
 
 ### 6. Seed the Database
@@ -181,6 +182,8 @@ Each hotel can have multiple bookings, while each booking references one hotel u
 
 ## API Design
 
+`GET /api/health` returns the server status. Hotel responses include room options, capacities and nightly prices. My bookings retrieves reservations from MongoDB and matches them to references stored in the current browser. Clearing site data removes these local references.
+
 ### Hotel API
 
 | Method | Endpoint | Description |
@@ -250,3 +253,7 @@ Hotel and booking records are stored in MongoDB, allowing data to remain availab
 | About | ![Light about](screenshots/about-light.jpg) | ![Dark about](screenshots/about-dark.jpg) |
 | Login | ![Light login](screenshots/login-light.jpg) | ![Dark login](screenshots/login-dark.jpg) |
 | Register | ![Light register](screenshots/register-light.jpg) | ![Dark register](screenshots/register-dark.jpg) |
+
+## Sample photographs
+
+Additional hotel images are illustrative. Pexels sources include [photo 164595](https://www.pexels.com/photo/164595/), [photo 2373201](https://www.pexels.com/photo/2373201/), [photo 261395](https://www.pexels.com/photo/261395/), [photo 271618](https://www.pexels.com/photo/271618/), [photo 338504](https://www.pexels.com/photo/338504/), [photo 189296](https://www.pexels.com/photo/189296/), [photo 261102](https://www.pexels.com/photo/261102/).

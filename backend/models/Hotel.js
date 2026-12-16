@@ -61,4 +61,13 @@ const hotelSchema = new mongoose.Schema({
 
 });
 
+hotelSchema.virtual("rooms").get(function () {
+    return [
+        { name: "Standard Room", capacity: 2, price: this.price },
+        { name: "Deluxe Sea View", capacity: 3, price: this.price + 35 },
+        { name: "Family Suite", capacity: 5, price: this.price + 110 }
+    ];
+});
+hotelSchema.set("toJSON", { virtuals: true });
+
 module.exports = mongoose.model("Hotel", hotelSchema);

@@ -20,17 +20,34 @@ function showStatus(msg, type) {
   statusEl.className = type;
 }
 
+let hotels = [];
+const rooms = document.getElementById('room');
+const guestInput = document.getElementById('guests');
+function updateRooms() {
+  const hotel = hotels.find(h => h._id === hotelSelect.value);
+  rooms.replaceChildren(new Option("Select a room",""));
+  for (const room of hotel?.rooms || []) {
+    rooms.add(new Option(room.name + " · $" + room.price + " · up to " + room.capacity, room.name));
+  }
+  guestInput.max = 5;
+}
+hotelSelect.addEventListener("change",updateRooms);
+rooms.addEventListener("change", () => {
+  const selected = hotels.find(h => h._id === hotelSelect.value)?.rooms.find(r => r.name === rooms.value);
+  guestInput.max = selected?.capacity || 5;
+});
 async function loadHotels() {
   try {
     const res = await fetch(`${API}/hotels`);
     if (!res.ok) throw new Error('bad response');
-    const hotels = (await res.json()).data;
+    hotels = (await res.json()).data;
     hotelSelect.innerHTML = '<option value="">Select a hotel</option>' +
       hotels.map(h => `<option value="${esc(h._id)}">${esc(h.name)} - ${esc(h.city)}, ${esc(h.country)}</option>`).join('');
 
     // لو جاي من صفحة الـ Details: booking.html?hotelId=...
     const pre = new URLSearchParams(location.search).get('hotelId');
     if (pre) hotelSelect.value = pre;
+    updateRooms();
   } catch {
     hotelSelect.innerHTML = '<option value="">Failed to load hotels</option>';
   }
@@ -75,9 +92,9 @@ form.addEventListener('submit', async (e) => {
       showStatus(result.error || 'Something went wrong', 'error');
       return;
     }
-    const hotel = (await (await fetch(API + '/hotels/' + data.hotelId)).json()).data;
+    const hotel = hotels.find(h => h._id === data.hotelId);
     const nights = (Date.parse(data.checkOut)-Date.parse(data.checkIn))/86400000;
-    const rate = hotel.price + ({"Standard Room":0,"Deluxe Sea View":35,"Family Suite":110}[data.room] || 0);
+    const rate = result.rate;
     const {storage,account} = window.HotelBooking;
     const booking = {...data,reference:result._id,cancelKey:result.cancelKey,hotelName:hotel.name,
       city:hotel.city,image:hotel.image,roomName:data.room,rate,nights,total:nights*rate,
@@ -86,6 +103,7 @@ form.addEventListener('submit', async (e) => {
     storage.write("hotelBookingBookings",[booking,...storage.read("hotelBookingBookings",[])]);
     showStatus('Booking created successfully! Reference: '+result._id, 'success');
     form.reset();
+    updateRooms();
     document.getElementById('guests').value = 1;
     loadBookings();
   } catch {

@@ -20,16 +20,35 @@ import { escapeHtml } from "./hotel-data.js";
       : "Not available";
   }
 
-  function render() {
+  async function render() {
     const saved = storage.read("hotelBookingBookings", []);
-    const bookings = (Array.isArray(saved) ? saved : [])
-      .filter((booking) => booking.email?.toLowerCase() === (account?.email || "").toLowerCase())
-      .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+    const mine = (Array.isArray(saved) ? saved : [])
+      .filter(item => item.email?.toLowerCase() === (account?.email || "").toLowerCase());
+    const references = new Map(mine.map(item => [item.reference,item]));
+    let bookings;
+    try {
+      const response = await fetch("/api/bookings", {cache:"no-store"});
+      if (!response.ok) throw new Error();
+      const records = await response.json();
+      bookings = records.filter(row => references.has(row._id)).map(row => {
+        const local = references.get(row._id);
+        const nights = Math.round((Date.parse(row.checkOut)-Date.parse(row.checkIn))/86400000);
+        return {...local, hotelName:row.hotelId?.name || local.hotelName,
+          city:row.hotelId?.city || local.city, image:row.hotelId?.image || local.image,
+          roomName:row.room, guests:row.guests, checkIn:row.checkIn.slice(0,10),
+          checkOut:row.checkOut.slice(0,10), status:row.status, nights,
+          total:nights*(row.rate ?? local.rate), cancellationDeadline:Date.parse(row.checkIn)-48*3600000};
+      });
+    } catch {
+      empty.hidden = true;
+      list.textContent = "Could not retrieve bookings. Please refresh the page.";
+      return;
+    }
 
     empty.hidden = bookings.length !== 0;
     list.innerHTML = bookings.map((booking) => {
       const cancelled = booking.status === "Cancelled";
-      const canCancel = !cancelled && (booking.cancellationDeadline
+      const canCancel = booking.cancelKey && !cancelled && (booking.cancellationDeadline
         ? Date.now() <= booking.cancellationDeadline
         : booking.checkIn > today);
       const cancellationClosed = !cancelled && !canCancel && booking.checkIn > today;
@@ -72,13 +91,7 @@ import { escapeHtml } from "./hotel-data.js";
         if (!result.ok) throw new Error((await result.json()).error);
       } catch(error) { alert(error.message); return; }
     }
-    const updated = bookings.map((booking) =>
-      booking.reference === reference && booking.email?.toLowerCase() === (account?.email || "").toLowerCase() &&
-        (!booking.cancellationDeadline || Date.now() <= booking.cancellationDeadline)
-        ? { ...booking, status: "Cancelled" }
-        : booking,
-    );
-    if (storage.write("hotelBookingBookings", updated)) render();
+    await render();
   });
 
   render();

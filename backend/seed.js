@@ -21,6 +21,12 @@ async function seed() {
                 { upsert: true, runValidators: true, timestamps: false }
             );
             added += result.upsertedCount;
+            // Replace only the previous sample image. Leave edited records alone.
+            const index = hotels.indexOf(hotel);
+            if (index >= 3 && !result.upsertedCount) {
+                await Hotel.updateOne({...{name, city, country}, image: "images/hotel-" + (index % 3 + 1) + ".jpg"},
+                    { $set: {image: hotel.image} });
+            }
         }
         console.log(`Added ${added} hotels. Already present: ${hotels.length - added}.`);
     } catch (error) {
