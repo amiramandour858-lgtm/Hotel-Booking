@@ -2,6 +2,7 @@ require("dotenv").config();
 
 const path = require("path");
 const express = require("express");
+const mongoose = require("mongoose");
 const cors = require("cors");
 const connectDB = require("./config/db");
 
@@ -27,6 +28,199 @@ app.get("/api/health", (req, res) => {
 // HOTEL ROUTES
 // Person 3: GET /api/hotels (with filters), GET /api/hotels/:id
 // Person 4: POST /api/hotels, PUT /api/hotels/:id, DELETE /api/hotels/:id
+
+
+// POST /api/hotels - Add a new hotel
+app.post("/api/hotels", async (req, res) => {
+    try {
+        const {
+            name,
+            city,
+            country,
+            price,
+            stars,
+            rating,
+            reviews,
+            amenities,
+            image,
+            badge
+        } = req.body;
+
+        // Check required fields
+        if (
+            !name?.trim() ||
+            !city?.trim() ||
+            !country?.trim() ||
+            price === undefined ||
+            stars === undefined ||
+            rating === undefined ||
+            !amenities?.trim() ||
+            !image?.trim()
+        ) {
+            return res.status(400).json({
+                error: "Please provide all required hotel fields."
+            });
+        }
+
+        // Create a new hotel
+        const hotel = new Hotel({
+            name,
+            city,
+            country,
+            price,
+            stars,
+            rating,
+            reviews,
+            amenities,
+            image,
+            badge
+        });
+
+        // Save hotel in MongoDB
+        const savedHotel = await hotel.save();
+
+        res.status(201).json({
+            message: "Hotel added successfully",
+            hotel: savedHotel
+        });
+
+    } catch (error) {
+        if (error.name === "ValidationError") {
+            return res.status(400).json({
+                error: error.message
+            });
+        }
+
+        res.status(500).json({
+            error: "Server error while adding hotel."
+        });
+    }
+});
+
+
+// PUT /api/hotels/:id - Update an existing hotel
+app.put("/api/hotels/:id", async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        // Check if ID is valid
+        if (!mongoose.isValidObjectId(id)) {
+            return res.status(400).json({
+                error: "Invalid hotel ID."
+            });
+        }
+
+        // Check request body
+        if (
+            !req.body ||
+            typeof req.body !== "object" ||
+            Array.isArray(req.body) ||
+            Object.keys(req.body).length === 0
+        ) {
+            return res.status(400).json({
+                error: "Please provide hotel data to update."
+            });
+        }
+
+        // Find hotel by ID
+        const hotel = await Hotel.findById(id);
+
+        if (!hotel) {
+            return res.status(404).json({
+                error: "Hotel not found."
+            });
+        }
+
+        // Allowed fields to update
+        const allowedFields = [
+            "name",
+            "city",
+            "country",
+            "price",
+            "stars",
+            "rating",
+            "reviews",
+            "amenities",
+            "image",
+            "badge"
+        ];
+
+        // Reject unknown fields
+        const invalidFields = Object.keys(req.body).filter(
+            field => !allowedFields.includes(field)
+        );
+
+        if (invalidFields.length > 0) {
+            return res.status(400).json({
+                error: "Invalid fields provided.",
+                fields: invalidFields
+            });
+        }
+
+        // Update hotel fields
+        allowedFields.forEach(field => {
+            if (req.body[field] !== undefined) {
+                hotel.set(field, req.body[field]);
+            }
+        });
+
+        // Save changes with Mongoose validation
+        const updatedHotel = await hotel.save();
+
+        res.status(200).json({
+            message: "Hotel updated successfully",
+            hotel: updatedHotel
+        });
+
+    } catch (error) {
+        if (error.name === "ValidationError") {
+            return res.status(400).json({
+                error: error.message
+            });
+        }
+
+        res.status(500).json({
+            error: "Server error while updating hotel."
+        });
+    }
+});
+
+
+// DELETE /api/hotels/:id - Delete a hotel
+app.delete("/api/hotels/:id", async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        // Check if ID is valid
+        if (!mongoose.isValidObjectId(id)) {
+            return res.status(400).json({
+                error: "Invalid hotel ID."
+            });
+        }
+
+        // Find and delete hotel
+        const deletedHotel = await Hotel.findByIdAndDelete(id);
+
+        // Check if hotel exists
+        if (!deletedHotel) {
+            return res.status(404).json({
+                error: "Hotel not found."
+            });
+        }
+
+        res.status(200).json({
+            message: "Hotel deleted successfully",
+            hotel: deletedHotel
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            error: "Server error while deleting hotel."
+        });
+    }
+});
+
+
 // =====================================================
 
 
