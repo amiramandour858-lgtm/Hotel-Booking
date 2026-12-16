@@ -119,13 +119,23 @@ npm run dev
 
 Open [Hotel Booking](http://127.0.0.1:3000/) in a browser. Use Manage to edit hotels or Book to create a reservation. The seed command preserves existing bookings and adds only missing hotels matched by name, city and country.
 
-This is a local coursework demo. Accounts and personal booking references are browser-local. Reservations are saved in MongoDB. Management and the recent booking list are open to users of this local server. Use sample data only.
+### Login and management
+
+Browse hotels without signing in. Register with a sample name, email, Egyptian mobile number and a password of 8–128 characters with letters and numbers. Sign in to book, view your stays or cancel. Browser-only profiles from Phase 1 require a new registration. Previous reservations without an owner remain visible in the admin list only.
+
+To test management, register your own account first. From a second terminal in the backend folder, replace the example address with your registered email and run:
+
+```sh
+npm run admin -- guest@example.org
+```
+
+Refresh the home page. The Manage link appears for admins. Only admins can create, edit and delete hotels. Use a separate guest account to test restricted access. This coursework application is intended for local testing with sample data.
 
 ## Database Design
 
 **Database Name:** `hotel_booking`
 
-The database contains two collections: Hotels and Bookings.
+Hotels and Bookings store application data. Users store profiles and salted scrypt password hashes. Sessions store hashed login tokens with an eight-hour expiry.
 
 ### Hotels Collection
 
@@ -182,7 +192,16 @@ Each hotel can have multiple bookings, while each booking references one hotel u
 
 ## API Design
 
-`GET /api/health` returns the server status. Hotel responses include room options, capacities and nightly prices. My bookings retrieves reservations from MongoDB and matches them to references stored in the current browser. Clearing site data removes these local references.
+`GET /api/health` returns the server status. Hotel responses include room options, capacities and nightly prices. My bookings uses the signed-in account to retrieve its reservations from MongoDB.
+
+### Authentication
+
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/api/auth/register` | Register a guest |
+| POST | `/api/auth/login` | Start a session with an HTTP-only cookie |
+| GET | `/api/auth/me` | Read the current profile or null |
+| POST | `/api/auth/logout` | Invalidate the session |
 
 ### Hotel API
 
@@ -198,9 +217,9 @@ Each hotel can have multiple bookings, while each booking references one hotel u
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| GET | `/api/bookings` | Retrieve all bookings |
+| GET | `/api/bookings` | Guests see their own bookings. Admins see all, or their own with `?mine=1` |
 | POST | `/api/bookings` | Create a new booking |
-| PATCH | `/api/bookings/:id/cancel` | Cancel with the private cancellation key at least 48 hours before arrival |
+| PATCH | `/api/bookings/:id/cancel` | Cancel your own booking at least 48 hours before arrival |
 
 ## Database Testing
 

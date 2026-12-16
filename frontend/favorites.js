@@ -1,4 +1,5 @@
 (async () => {
+  await window.HotelBooking.ready;
   const { renderHotelCard, storage, loadHotels } = window.HotelBooking;
   const grid = document.getElementById("favorites-grid");
   const empty = document.getElementById("favorites-empty");

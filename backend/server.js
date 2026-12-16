@@ -14,7 +14,21 @@ const PORT = process.env.PORT || 3000;
 
 // ---------- Middleware ----------
 
+const auth = require("./routes/auth");
 app.use(express.json());
+app.use("/api", auth.load);
+app.use("/api/auth", auth.router);
+app.use("/api/bookings", auth.signedIn);
+app.use("/api/hotels", (req,res,next) => {
+    if (["GET","HEAD"].includes(req.method)) return next();
+    auth.admin(req,res,next);
+});
+app.get(["/management.html","/bookings.html","/favorites.html"], auth.load, (req,res,next) => {
+    if (!req.user) return res.redirect("/login.html?next="+encodeURIComponent(req.path));
+    if (req.path === "/management.html" && req.user.role !== "admin")
+        return res.status(403).send('Administrator access required. <a href="/">Home</a>');
+    next();
+});
 
 // Serve the Phase 1 pages (frontend/) from the same server
 app.use(express.static(path.join(__dirname, "..", "frontend")));
@@ -241,7 +255,12 @@ app.use("/api", (req, res) => {
 });
 
 // ---------- Start ----------
+app.use((error,req,res,next) => {
+    if (res.headersSent) return next(error);
+    res.status(error.status || 500).json({error:"Request failed."});
+});
 connectDB()
+    .then(auth.init)
     .then(() => {
         app.listen(PORT, "127.0.0.1", () => {
             console.log(`Server running on http://127.0.0.1:${PORT}`);

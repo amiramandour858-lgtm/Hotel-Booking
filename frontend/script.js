@@ -1,36 +1,14 @@
-/* Shared session, navigation, and theme behavior for every page. */
 (() => {
-  const ACCOUNT_KEY = "hotelBookingAccount";
-  const SESSION_KEY = "hotelBookingSession";
   const THEME_KEY = "hotelBookingTheme";
-
-  function readAccount() {
-    try {
-      const account = JSON.parse(localStorage.getItem(ACCOUNT_KEY));
-      const session = localStorage.getItem(SESSION_KEY);
-      return account && account.email && account.password && session === account.email
-        ? account
-        : null;
-    } catch {
-      return null;
-    }
-  }
-
-  const fileName = window.location.pathname.split("/").pop() || "index.html";
-  const isAuthPage = fileName === "login.html" || fileName === "register.html";
-  const account = readAccount();
-
-  if (["favorites.html"].includes(fileName) && !account) {
-    const next = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-    window.location.replace(`login.html?next=${encodeURIComponent(next)}`);
-  }
-
-  window.HotelBooking = window.HotelBooking || {};
-  window.HotelBooking.account = account;
-  const legacyFavoritesKey = "hotelBookingFavorites";
-  window.HotelBooking.favoriteStorageKey = account
-    ? `hotelBookingFavorites:${account.email.trim().toLowerCase()}`
-    : legacyFavoritesKey;
+  const fileName = location.pathname.split("/").pop() || "index.html";
+  const site = window.HotelBooking = window.HotelBooking || {};
+  site.favoriteStorageKey = "hotelBookingFavorites";
+  site.ready = fetch("/api/auth/me", {cache:"no-store"})
+    .then(r=>r.json()).then(data=> {
+      site.account = data.user || null;
+      if (site.account) site.favoriteStorageKey += ":" + site.account.email;
+      return site.account;
+    }).catch(()=>null);
   window.HotelBooking.storage = {
     read(key, fallback) {
       try {
@@ -50,18 +28,6 @@
     },
   };
 
-  if (account) {
-    try {
-      const scopedKey = window.HotelBooking.favoriteStorageKey;
-      if (localStorage.getItem(scopedKey) === null && localStorage.getItem(legacyFavoritesKey) !== null) {
-        localStorage.setItem(scopedKey, localStorage.getItem(legacyFavoritesKey));
-        localStorage.removeItem(legacyFavoritesKey);
-      }
-    } catch {
-      // Favorites remain available for the current browser session when storage is restricted.
-    }
-  }
-
   const body = document.body;
   const themeButton = document.getElementById("theme-toggle");
   const themeIcon = document.getElementById("theme-icon");
@@ -69,7 +35,7 @@
   const menuToggle = document.getElementById("menu-toggle");
   const navLinks = document.getElementById("nav-links");
   if (navLinks && fileName !== "management.html") {
-    navLinks.insertAdjacentHTML("beforeend", '<li><a href="management.html">Manage</a></li><li><a href="booking.html">Book</a></li>');
+    navLinks.insertAdjacentHTML("beforeend", '<li><a href="booking.html">Book</a></li>');
   }
 
   function setTheme(theme) {
@@ -112,6 +78,9 @@
 
   navLinks?.querySelectorAll("a").forEach((link) => link.addEventListener("click", closeMenu));
 
+  site.ready.then(account => {
+  if (account?.role === "admin" && fileName !== "management.html")
+    navLinks?.insertAdjacentHTML("beforeend", '<li><a href="management.html">Manage</a></li>');
   if (account) {
     navLinks?.querySelectorAll(".nav-mobile-only").forEach((item) => item.remove());
     if (navLinks && !navLinks.querySelector('[data-account-link="favorites"]')) {
@@ -150,16 +119,17 @@
     });
   }
 
-  document.querySelectorAll("[data-logout]").forEach((link) => {
-    link.addEventListener("click", () => {
+  document.querySelectorAll("[data-logout]").forEach(link => {
+    link.addEventListener("click", async event => {
+      event.preventDefault();
       try {
-        localStorage.removeItem(SESSION_KEY);
-      } catch {
-        // The destination is still the login page.
-      }
+        const response = await fetch("/api/auth/logout",{method:"POST"});
+        if (!response.ok) throw Error();
+        location.replace("login.html");
+      } catch { alert("Sign out failed. Please try again."); }
     });
   });
-
+  });
   const year = document.getElementById("current-year");
   if (year) year.textContent = new Date().getFullYear();
 })();

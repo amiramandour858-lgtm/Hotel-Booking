@@ -1,4 +1,3 @@
-/* Client-side demo accounts and form validation. */
 (() => {
   const nextTarget = new URLSearchParams(window.location.search).get("next");
   function getSafeNext() {
@@ -96,137 +95,34 @@
     input.addEventListener("change", () => check(input)),
   );
 
-  // Account profiles are stored as an array; the earlier single-account format is migrated on read.
-  const ACCOUNT_KEY = "hotelBookingAccount";
-  const ACCOUNTS_KEY = "hotelBookingAccounts";
-  const SESSION_KEY = "hotelBookingSession";
-  function getAccounts() {
-    try {
-      const accounts = JSON.parse(localStorage.getItem(ACCOUNTS_KEY));
-      if (Array.isArray(accounts)) return accounts.filter((account) => account?.email && account?.password);
-      const legacyAccount = JSON.parse(localStorage.getItem(ACCOUNT_KEY));
-      return legacyAccount?.email && legacyAccount?.password ? [legacyAccount] : [];
-    } catch {
-      return [];
-    }
-  }
-  const sameEmail = (a, b) =>
-    String(a || "")
-      .trim()
-      .toLowerCase() ===
-    String(b || "")
-      .trim()
-      .toLowerCase();
-
-  function saveAccount(account) {
-    try {
-      const accounts = getAccounts();
-      if (accounts.some((saved) => sameEmail(saved.email, account.email))) return false;
-      const updated = [...accounts, account];
-      localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(updated));
-      const saved = getAccounts();
-      return saved.some((item) => sameEmail(item.email, account.email) && item.password === account.password);
-    } catch {
-      return false;
-    }
-  }
-
-  function setActiveAccount(account) {
-    try {
-      localStorage.setItem(ACCOUNT_KEY, JSON.stringify(account));
-      const saved = JSON.parse(localStorage.getItem(ACCOUNT_KEY));
-      return sameEmail(saved?.email, account.email) && saved?.password === account.password;
-    } catch {
-      return false;
-    }
-  }
-
-  function saveSession(email) {
-    try {
-      localStorage.setItem(SESSION_KEY, email);
-      return localStorage.getItem(SESSION_KEY) === email;
-    } catch {
-      return false;
-    }
-  }
-  const STORAGE_ERROR =
-    "Could not save to localStorage in this browser. Serve the site over http:// " +
-    "(e.g. VS Code Live Server) instead of opening the HTML files directly, then try again.";
-
-  function showFormError(text) {
-    message.classList.add("is-error");
-    message.textContent = text;
-  }
-
-  async function passwordDigest(password, salt) {
-    const encode = value => new TextEncoder().encode(value);
-    const key = await crypto.subtle.importKey("raw", encode(password), "PBKDF2", false, ["deriveBits"]);
-    const bits = await crypto.subtle.deriveBits({name:"PBKDF2", salt:encode(salt),
-      iterations:210000, hash:"SHA-256"}, key, 256);
-    return btoa(String.fromCharCode(...new Uint8Array(bits)));
-  }
-
-  form.addEventListener("submit", async (event) => {
+  form.addEventListener("submit", async event => {
     event.preventDefault();
-    const bad = inputs.filter((input) => !check(input));
-    message.classList.toggle("is-error", bad.length > 0);
+    const bad = inputs.filter(input => !check(input));
+    message.classList.toggle("is-error",bad.length > 0);
     if (bad.length) {
       message.textContent = "Please correct the highlighted fields.";
       bad[0].focus();
       return;
     }
-
-    const accounts = getAccounts();
-
-    if (isRegister) {
-      const salt = crypto.randomUUID();
-      const account = {
-        name: value("name").trim(),
-        email: value("email").trim(),
-        number: value("phone").trim(),
-        salt, password: await passwordDigest(value("password"),salt),
-      };
-      if (accounts.some((stored) => sameEmail(stored.email, account.email))) {
-        showFormError(
-          "An account with this email already exists. Please log in.",
-        );
-        return;
+    const button = form.querySelector('[type="submit"]');
+    button.disabled = true;
+    try {
+      const data = {email:value("email"),password:value("password")};
+      if (isRegister) Object.assign(data,{name:value("name"),phone:value("phone")});
+      const response = await fetch("/api/auth/"+(isRegister?"register":"login"),{
+        method:"POST", headers:{"Content-Type":"application/json"},body:JSON.stringify(data)
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error);
+      if (isRegister) {
+        location.replace("login.html"+(nextTarget?"?next="+encodeURIComponent(nextTarget):""));
+      } else {
+        location.replace(getSafeNext());
       }
-      if (!saveAccount(account)) {
-        showFormError(STORAGE_ERROR);
-        return;
-      }
-      // Registering does not log the user in: the guard needs a session (set at login)
-      try {
-        localStorage.removeItem(SESSION_KEY);
-      } catch {
-        // Non-fatal: the new account still needs a login.
-      }
-
-      message.textContent = "Account created. Redirecting to login...";
-      window.location.replace(nextTarget ? `login.html?next=${encodeURIComponent(nextTarget)}` : "login.html");
-      return;
+    } catch(error) {
+      message.classList.add("is-error");
+      message.textContent = error.message;
+      button.disabled = false;
     }
-
-    // Login: compare the entered credentials with the stored account profiles.
-    if (!accounts.length) {
-      showFormError("No account found. Please create an account first.");
-      return;
-    }
-    const stored = accounts.find((candidate) => sameEmail(candidate.email, value("email")));
-    if (
-      !stored || stored.password !== (stored.salt ? await passwordDigest(value("password"), stored.salt) : value("password"))
-    ) {
-      showFormError("Incorrect email or password.");
-      return;
-    }
-    // Mark this browser as logged in, verify the write, then redirect to home.
-    // (Without a verified session write the guard would bounce back to login.)
-    if (!setActiveAccount(stored) || !saveSession(stored.email)) {
-      showFormError(STORAGE_ERROR);
-      return;
-    }
-    message.textContent = "Login successful. Redirecting...";
-    window.location.replace(getSafeNext());
   });
 })();

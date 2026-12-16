@@ -1,7 +1,7 @@
 import { escapeHtml } from "./hotel-data.js";
 
 (() => {
-  const { storage, account } = window.HotelBooking;
+
   const list = document.getElementById("bookings-list");
   const empty = document.getElementById("bookings-empty");
   const now = new Date();
@@ -21,23 +21,18 @@ import { escapeHtml } from "./hotel-data.js";
   }
 
   async function render() {
-    const saved = storage.read("hotelBookingBookings", []);
-    const mine = (Array.isArray(saved) ? saved : [])
-      .filter(item => item.email?.toLowerCase() === (account?.email || "").toLowerCase());
-    const references = new Map(mine.map(item => [item.reference,item]));
     let bookings;
     try {
-      const response = await fetch("/api/bookings", {cache:"no-store"});
+      const response = await fetch("/api/bookings?mine=1", {cache:"no-store"});
       if (!response.ok) throw new Error();
       const records = await response.json();
-      bookings = records.filter(row => references.has(row._id)).map(row => {
-        const local = references.get(row._id);
+      bookings = records.map(row => {
         const nights = Math.round((Date.parse(row.checkOut)-Date.parse(row.checkIn))/86400000);
-        return {...local, hotelName:row.hotelId?.name || local.hotelName,
-          city:row.hotelId?.city || local.city, image:row.hotelId?.image || local.image,
+        return {reference:row._id, hotelId:row.hotelId?._id || "", hotelName:row.hotelId?.name || "Removed hotel",
+          city:row.hotelId?.city || "Unavailable", image:row.hotelId?.image || "images/hotel-1.jpg",
           roomName:row.room, guests:row.guests, checkIn:row.checkIn.slice(0,10),
           checkOut:row.checkOut.slice(0,10), status:row.status, nights,
-          total:nights*(row.rate ?? local.rate), cancellationDeadline:Date.parse(row.checkIn)-48*3600000};
+          total:nights*row.rate, cancellationDeadline:Date.parse(row.checkIn)-48*3600000};
       });
     } catch {
       empty.hidden = true;
@@ -48,7 +43,7 @@ import { escapeHtml } from "./hotel-data.js";
     empty.hidden = bookings.length !== 0;
     list.innerHTML = bookings.map((booking) => {
       const cancelled = booking.status === "Cancelled";
-      const canCancel = booking.cancelKey && !cancelled && (booking.cancellationDeadline
+      const canCancel = !cancelled && (booking.cancellationDeadline
         ? Date.now() <= booking.cancellationDeadline
         : booking.checkIn > today);
       const cancellationClosed = !cancelled && !canCancel && booking.checkIn > today;
@@ -79,18 +74,10 @@ import { escapeHtml } from "./hotel-data.js";
     const button = event.target.closest("[data-cancel-booking]");
     if (!button) return;
     const reference = button.dataset.cancelBooking;
-    const bookings = storage.read("hotelBookingBookings", []);
-    if (!Array.isArray(bookings)) return;
-    const current = bookings.find(b=>b.reference===reference);
-    if (current?.cancelKey) {
-      try {
-        const result = await fetch("/api/bookings/"+encodeURIComponent(reference)+"/cancel", {
-          method:"PATCH", headers:{"Content-Type":"application/json"},
-          body:JSON.stringify({cancelKey:current.cancelKey})
-        });
-        if (!result.ok) throw new Error((await result.json()).error);
-      } catch(error) { alert(error.message); return; }
-    }
+    try {
+      const result = await fetch("/api/bookings/"+encodeURIComponent(reference)+"/cancel", {method:"PATCH"});
+      if (!result.ok) throw new Error((await result.json()).error);
+    } catch(error) { alert(error.message); return; }
     await render();
   });
 

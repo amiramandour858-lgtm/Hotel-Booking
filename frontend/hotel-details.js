@@ -102,7 +102,8 @@ import { escapeHtml } from "./hotel-data.js";
   checkOutInput.min = checkInInput.value || today;
 
   const requestedGuests = Number(params.get("guests")) || 2;
-  const matchingRoom = rooms.findIndex((room) => room.capacity >= requestedGuests);
+  const preferred = rooms.findIndex(room => room.name===params.get("room") && room.capacity>=requestedGuests);
+  const matchingRoom = preferred >= 0 ? preferred : rooms.findIndex(room=>room.capacity>=requestedGuests);
   if (matchingRoom >= 0) roomSelect.value = String(matchingRoom);
   const selectedRoom = () => rooms[Number(roomSelect.value)] || rooms[0];
   guestsInput.max = String(selectedRoom()?.capacity || 5);
@@ -181,50 +182,28 @@ import { escapeHtml } from "./hotel-data.js";
       return;
     }
 
-    const bookings = storage.read("hotelBookingBookings", []);
-    if (!Array.isArray(bookings)) {
-      bookingMessage.classList.add("is-error");
-      bookingMessage.textContent = "Your booking could not be saved. Please reload and try again.";
-      return;
-    }
-    const booking = {
-      reference: `HB${Date.now().toString(36).toUpperCase()}`,
-      hotelId: String(hotel.id),
-      hotelName: hotel.name,
-      city: hotel.city,
-      image: hotel.image,
-      roomName: room.name,
-      rate: room.price,
-      checkIn: checkInInput.value,
-      checkOut: checkOutInput.value,
-      guests,
-      nights: nightCount(),
-      total: room.price * nightCount(),
-      email: window.HotelBooking.account?.email || "",
-      status: "Saved",
-      cancellationDeadline: new Date(`${checkInInput.value}T00:00:00`).getTime() - (Number(hotel.cancellationHours) || 0) * 60 * 60 * 1000,
-      createdAt: new Date().toISOString(),
-    };
-
+    const booking = {checkIn:checkInInput.value, checkOut:checkOutInput.value};
     submitButton.disabled = true;
     try {
       const response = await fetch("/api/bookings", {
         method: "POST", headers: {"Content-Type":"application/json"},
         body: JSON.stringify({hotelId:hotel.id, room:room.name, guests, checkIn:booking.checkIn, checkOut:booking.checkOut})
       });
+      if (response.status === 401) {
+        const next = new URL(location.href);
+        next.searchParams.set("checkIn", booking.checkIn);
+        next.searchParams.set("checkOut", booking.checkOut);
+        next.searchParams.set("guests", guests);
+        next.searchParams.set("room",room.name);
+        location.href = "login.html?next="+encodeURIComponent(next.pathname+next.search);
+        return;
+      }
       const saved = await response.json();
       if (!response.ok) throw new Error(saved.error || "Unable to book");
       booking.reference = saved._id;
-      booking.cancelKey = saved.cancelKey;
-      booking.cancellationDeadline = Date.parse(saved.checkIn) - 48*3600000;
     } catch (error) {
       bookingMessage.textContent = error.message;
       submitButton.disabled = false;
-      return;
-    }
-    if (!storage.write("hotelBookingBookings", [booking, ...bookings])) {
-      bookingMessage.classList.add("is-error");
-      bookingMessage.textContent = "Booking confirmed in MongoDB. Reference: " + booking.reference + ". Browser history unavailable.";
       return;
     }
     submitButton.disabled = true;
