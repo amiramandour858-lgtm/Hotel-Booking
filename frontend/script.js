@@ -88,6 +88,7 @@
       favoritesItem.innerHTML = '<a href="favorites.html" data-account-link="favorites">Favorites</a>';
       navLinks.append(favoritesItem);
       const bookingsItem = document.createElement("li");
+      if (fileName !== "management.html") bookingsItem.className = "nav-mobile-only";
       bookingsItem.innerHTML = '<a href="bookings.html" data-account-link="bookings">My bookings</a>';
       navLinks.append(bookingsItem);
       const logoutItem = document.createElement("li");
