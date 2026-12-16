@@ -33,8 +33,12 @@ router.post('/', async (req, res) => {
       return res.status(404).json({ error: 'Hotel not found' });
     }
 
+    const selected = hotel.rooms.find(option => option.name === room);
+    if (!selected || !Number.isInteger(Number(guests)) || guests < 1 || guests > selected.capacity) {
+      return res.status(400).json({error:'Choose a valid room and guest count within its capacity.'});
+    }
     const cancelKey = require('node:crypto').randomUUID();
-    const created = await Booking.create({ hotelId, room, checkIn, checkOut, guests, cancelKey });
+    const created = await Booking.create({ hotelId, room, checkIn, checkOut, guests, cancelKey, rate: selected.price });
     res.status(201).json(created);
   } catch (err) {
     if (err.name === 'ValidationError' || err.name === 'CastError') {

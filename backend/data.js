@@ -45,7 +45,7 @@ const hotels = [
     rating: 4.8,
     reviews: 455,
     amenities: "Pyramids view, Pool, Spa",
-    image: "images/hotel-1.jpg",
+    image: "images/hotel-4.jpg",
     badge: "Top Rated"
   },
   {
@@ -57,7 +57,7 @@ const hotels = [
     rating: 4.7,
     reviews: 389,
     amenities: "Private beach, Pool, All inclusive",
-    image: "images/hotel-2.jpg",
+    image: "images/hotel-5.jpg",
     badge: "Popular"
   },
   {
@@ -69,7 +69,7 @@ const hotels = [
     rating: 4.5,
     reviews: 276,
     amenities: "Nile view, Spa, Pool",
-    image: "images/hotel-3.jpg"
+    image: "images/hotel-6.jpg"
   },
   {
     name: "Steigenberger Cecil Hotel Alexandria",
@@ -80,7 +80,7 @@ const hotels = [
     rating: 4.4,
     reviews: 198,
     amenities: "Sea view, Restaurant, Wi-Fi",
-    image: "images/hotel-1.jpg"
+    image: "images/hotel-7.jpg"
   },
   {
     name: "Baron Palace Sahl Hasheesh",
@@ -91,7 +91,7 @@ const hotels = [
     rating: 4.6,
     reviews: 322,
     amenities: "Private beach, Pool, Breakfast",
-    image: "images/hotel-2.jpg",
+    image: "images/hotel-8.jpg",
     badge: "New"
   },
   {
@@ -103,7 +103,7 @@ const hotels = [
     rating: 4.3,
     reviews: 241,
     amenities: "Beach, Pool, Kids club",
-    image: "images/hotel-3.jpg",
+    image: "images/hotel-9.jpg",
     badge: "Best Value"
   },
   {
@@ -115,7 +115,7 @@ const hotels = [
     rating: 4.9,
     reviews: 187,
     amenities: "Nile view, Spa, Fine dining",
-    image: "images/hotel-1.jpg",
+    image: "images/hotel-10.jpg",
     badge: "Luxury"
   }
 ];
