@@ -120,4 +120,16 @@ const hotels = [
   }
 ];
 
+// Extra photos and guest reviews for every hotel (used by the details page)
+const reviewers = [
+  ["Sara M.", 5, "Spotless room and very friendly staff. We would stay again."],
+  ["Omar K.", 4, "Great location and good breakfast. Check-in was quick."],
+  ["Nour A.", 5, "Exactly like the photos. The best value for the price."]
+];
+hotels.forEach((hotel, i) => {
+  const next = (n) => "images/hotel-" + (((i + n) % 10) + 1) + ".jpg";
+  hotel.images = [hotel.image, next(1), next(2), next(3)];
+  hotel.guestReviews = reviewers.map(([name, rating, text]) => ({ name, rating, text }));
+});
+
 module.exports = hotels;
