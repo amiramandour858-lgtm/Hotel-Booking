@@ -8,7 +8,8 @@ const router = express.Router();
 // GET /api/bookings - get all bookings
 router.get('/', async (req, res) => {
   try {
-    const bookings = await Booking.find()
+    const bookings = await Booking.find(req.user.role === 'admin' && req.query.mine !== '1'
+      ? {} : {owner:req.user._id}).select('-owner -cancelKey')
       .populate('hotelId', 'name city country price image')
       .sort({ _id: -1 });
     res.json(bookings);
@@ -37,8 +38,7 @@ router.post('/', async (req, res) => {
     if (!selected || !Number.isInteger(Number(guests)) || guests < 1 || guests > selected.capacity) {
       return res.status(400).json({error:'Choose a valid room and guest count within its capacity.'});
     }
-    const cancelKey = require('node:crypto').randomUUID();
-    const created = await Booking.create({ hotelId, room, checkIn, checkOut, guests, cancelKey, rate: selected.price });
+    const created = await Booking.create({ hotelId, room, checkIn, checkOut, guests, owner:req.user._id, rate: selected.price });
     res.status(201).json(created);
   } catch (err) {
     if (err.name === 'ValidationError' || err.name === 'CastError') {
@@ -49,10 +49,10 @@ router.post('/', async (req, res) => {
 });
 
 router.patch('/:id/cancel', async (req, res) => {
-  if (!mongoose.isValidObjectId(req.params.id) || typeof req.body?.cancelKey !== 'string')
+  if (!mongoose.isValidObjectId(req.params.id))
     return res.status(400).json({error:'Invalid booking reference'});
   try {
-    const booking = await Booking.findOne({_id:req.params.id, cancelKey:req.body.cancelKey});
+    const booking = await Booking.findOne({_id:req.params.id, owner:req.user._id});
     if (!booking) return res.status(404).json({error:'Booking not found'});
     if (booking.checkIn.getTime() - Date.now() < 48*3600000)
       return res.status(400).json({error:'The cancellation period has ended.'});

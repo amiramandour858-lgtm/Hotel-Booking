@@ -56,6 +56,10 @@ async function loadHotels() {
 async function loadBookings() {
   try {
     const res = await fetch(`${API}/bookings`);
+    if (res.status === 401) {
+      listEl.innerHTML = '<a href="login.html?next=booking.html">Sign in to book or view reservations</a>';
+      return;
+    }
     if (!res.ok) throw new Error('bad response');
     const bookings = await res.json();
     listEl.innerHTML = bookings.slice(0, 5).map(b => `
@@ -88,19 +92,11 @@ form.addEventListener('submit', async (e) => {
     });
     const result = await res.json();
 
+    if (res.status === 401) { location.href="login.html?next=booking.html"; return; }
     if (!res.ok) {
       showStatus(result.error || 'Something went wrong', 'error');
       return;
     }
-    const hotel = hotels.find(h => h._id === data.hotelId);
-    const nights = (Date.parse(data.checkOut)-Date.parse(data.checkIn))/86400000;
-    const rate = result.rate;
-    const {storage,account} = window.HotelBooking;
-    const booking = {...data,reference:result._id,cancelKey:result.cancelKey,hotelName:hotel.name,
-      city:hotel.city,image:hotel.image,roomName:data.room,rate,nights,total:nights*rate,
-      email:account?.email || "",status:"Saved",createdAt:new Date().toISOString(),
-      cancellationDeadline:Date.parse(data.checkIn)-48*3600000};
-    storage.write("hotelBookingBookings",[booking,...storage.read("hotelBookingBookings",[])]);
     showStatus('Booking created successfully! Reference: '+result._id, 'success');
     form.reset();
     updateRooms();
